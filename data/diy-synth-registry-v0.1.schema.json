@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://popstarsai.com/schemas/diy-synth-registry-v0.1.json",
+  "title": "DIY Synth Registry",
+  "type": "object",
+  "required": ["schema_version", "synths"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "notice": {"type": "string"},
+    "synths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category", "hardware", "mapping", "sources", "license"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+          "name": {"type": "string", "minLength": 1},
+          "category": {"type": "array", "items": {"type": "string"}},
+          "hardware": {"type": "object", "required": ["midi", "sysex"], "properties": {"midi": {"type": "boolean"}, "sysex": {"type": "boolean"}}},
+          "mapping": {"type": "object", "required": ["status", "cc", "sysex"], "properties": {"status": {"type": "string"}, "cc": {"type": "array"}, "sysex": {"type": "array"}}},
+          "software_equivalent": {"type": ["object", "null"]},
+          "sources": {"type": "array", "items": {"type": "string", "format": "uri"}},
+          "license": {"type": "object", "required": ["metadata", "firmware"], "properties": {"metadata": {"type": "string"}, "firmware": {"type": "string"}}}
+        }
+      }
+    }
+  }
+}

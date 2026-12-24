@@ -1,0 +1,17 @@
+{
+  "$schema": "https://popstarsai.com/schemas/diy-synth-registry-v0.1.json",
+  "schema_version": "0.1",
+  "notice": "Project-owned mapping schema. Third-party catalog metadata must retain its source and license.",
+  "synths": [
+    {
+      "id": "example-midi-synth",
+      "name": "Example MIDI Synth",
+      "category": ["digital", "midi"],
+      "hardware": {"midi": true, "sysex": false},
+      "mapping": {"status": "placeholder", "cc": [], "sysex": []},
+      "software_equivalent": null,
+      "sources": [],
+      "license": {"metadata": "UNLICENSED_UNTIL_VERIFIED", "firmware": "UNKNOWN"}
+    }
+  ]
+}
