@@ -1,8 +1,7 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix lv2: <http://lv2plug.in/ns/lv2core#> .
 
 <https://popstarsai.com/ardour-synth-bridge>
     a lv2:Plugin ;
     lv2:binary <ardour-synth-bridge.so> ;
     rdfs:seeAlso <ardour-synth-bridge.ttl> .
-
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
