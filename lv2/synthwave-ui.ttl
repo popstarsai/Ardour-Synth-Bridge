@@ -1,0 +1,15 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix ui: <http://lv2plug.in/ns/extensions/ui#> .
+
+<https://popstarsai.com/ardour-synth-bridge>
+    ui:ui <https://popstarsai.com/ardour-synth-bridge#synthwave> .
+
+<https://popstarsai.com/ardour-synth-bridge#synthwave>
+    a ui:X11UI ;
+    ui:binary <synthwave-ui.so> ;
+    lv2:requiredFeature ui:parent, ui:idleInterface ;
+    lv2:optionalFeature ui:resize, ui:touch ;
+    lv2:extensionData ui:idleInterface, ui:resize ;
+    ui:portNotification
+        [ ui:plugin <https://popstarsai.com/ardour-synth-bridge> ; lv2:symbol "audio_peak" ],
+        [ ui:plugin <https://popstarsai.com/ardour-synth-bridge> ; lv2:symbol "midi_activity" ] .

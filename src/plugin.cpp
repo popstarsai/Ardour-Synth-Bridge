@@ -1,4 +1,5 @@
 #include "midi_bridge.hpp"
+#include "ports.hpp"
 #include "lv2/core/lv2.h"
 #include "lv2/atom/atom.h"
 #include "lv2/urid/urid.h"
@@ -7,8 +8,7 @@
 #include <cstring>
 
 namespace {
-constexpr const char* kUri = "https://popstarsai.com/ardour-synth-bridge";
-enum Port : uint32_t { AUDIO_IN, AUDIO_OUT, MIDI_IN, MIDI_OUT, BYPASS, CHANNEL, TRANSPOSE, PORT_COUNT };
+using namespace asb;
 
 struct Instance {
   double rate = 48000.0;
@@ -19,6 +19,10 @@ struct Instance {
   const float* bypass = nullptr;
   const float* channel = nullptr;
   const float* transpose = nullptr;
+  float* audio_peak = nullptr;
+  float* midi_activity = nullptr;
+  float peak = 0.0f;
+  float activity = 0.0f;
   LV2_URID midi_event = 0;
 };
 
@@ -46,13 +50,30 @@ void connect_port(LV2_Handle handle, uint32_t port, void* data) {
     case BYPASS: i->bypass = static_cast<const float*>(data); break;
     case CHANNEL: i->channel = static_cast<const float*>(data); break;
     case TRANSPOSE: i->transpose = static_cast<const float*>(data); break;
+    case AUDIO_PEAK: i->audio_peak = static_cast<float*>(data); break;
+    case MIDI_ACTIVITY: i->midi_activity = static_cast<float*>(data); break;
     default: break;
   }
 }
 
 void run(LV2_Handle handle, uint32_t frames) {
   auto* i = static_cast<Instance*>(handle);
-  if (i->audio_in && i->audio_out) std::memcpy(i->audio_out, i->audio_in, sizeof(float) * frames);
+  if (i->audio_peak) {
+    float block_peak = 0.0f;
+    if (i->audio_in) {
+      for (uint32_t n = 0; n < frames; ++n)
+        block_peak = std::max(block_peak, std::abs(i->audio_in[n]));
+    }
+    // A short release keeps transients visible between host UI updates.
+    i->peak = std::max(block_peak, i->peak * static_cast<float>(std::exp(-8.0 * frames / i->rate)));
+    if (i->peak < 1e-6f) i->peak = 0.0f;
+    *i->audio_peak = i->peak;
+  }
+  if (i->midi_activity) {
+    i->activity = std::max(0.0f, i->activity - static_cast<float>(5.0 * frames / i->rate));
+    *i->midi_activity = i->activity;
+  }
+  if (i->audio_in && i->audio_out && i->audio_in != i->audio_out) std::memcpy(i->audio_out, i->audio_in, sizeof(float) * frames);
   if (!i->midi_in || !i->midi_out) return;
   const uint32_t capacity = i->midi_out->atom.size;
   if (capacity < sizeof(LV2_Atom_Sequence_Body)) return;
@@ -88,6 +109,7 @@ void run(LV2_Handle handle, uint32_t frames) {
         out_event->body.type = i->midi_event;
         std::memcpy(output + sizeof(LV2_Atom_Event), transformed.bytes.data(), transformed.size);
         std::memset(output + sizeof(LV2_Atom_Event) + transformed.size, 0, out_size - sizeof(LV2_Atom_Event) - transformed.size);
+        if (i->midi_activity) *i->midi_activity = i->activity = 1.0f;
         output += out_size;
         i->midi_out->atom.size += out_size;
       }

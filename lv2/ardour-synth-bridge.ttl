@@ -15,5 +15,9 @@
               [ a atom:AtomPort, lv2:InputPort ; lv2:index 2 ; lv2:symbol "midi_in" ; lv2:name "MIDI In" ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent ],
               [ a atom:AtomPort, lv2:OutputPort ; lv2:index 3 ; lv2:symbol "midi_out" ; lv2:name "MIDI Out" ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent ],
               [ a lv2:ControlPort, lv2:InputPort ; lv2:index 4 ; lv2:symbol "bypass" ; lv2:name "Bypass" ; lv2:default 0 ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:portProperty lv2:toggled ],
-              [ a lv2:ControlPort, lv2:InputPort ; lv2:index 5 ; lv2:symbol "channel" ; lv2:name "MIDI Channel" ; lv2:default 0 ; lv2:minimum 0 ; lv2:maximum 16 ; lv2:integer ],
-              [ a lv2:ControlPort, lv2:InputPort ; lv2:index 6 ; lv2:symbol "transpose" ; lv2:name "Transpose" ; lv2:default 0 ; lv2:minimum -24 ; lv2:maximum 24 ; lv2:integer ] .
+              [ a lv2:ControlPort, lv2:InputPort ; lv2:index 5 ; lv2:symbol "channel" ; lv2:name "MIDI Channel" ; lv2:default 0 ; lv2:minimum 0 ; lv2:maximum 16 ; lv2:portProperty lv2:integer ],
+              [ a lv2:ControlPort, lv2:InputPort ; lv2:index 6 ; lv2:symbol "transpose" ; lv2:name "Transpose" ; lv2:default 0 ; lv2:minimum -24 ; lv2:maximum 24 ; lv2:portProperty lv2:integer ],
+              [ a lv2:ControlPort, lv2:OutputPort ; lv2:index 7 ; lv2:symbol "audio_peak" ; lv2:name "Audio Peak" ;
+                lv2:minimum 0 ; lv2:portProperty lv2:connectionOptional ],
+              [ a lv2:ControlPort, lv2:OutputPort ; lv2:index 8 ; lv2:symbol "midi_activity" ; lv2:name "MIDI Output Activity" ;
+                lv2:minimum 0 ; lv2:maximum 1 ; lv2:portProperty lv2:connectionOptional ] .
